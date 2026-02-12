@@ -6,7 +6,7 @@
 class UpdateManager {
     static GitHubRepo := "Netropolitan/Terminal-Talk"
     static GitHubAPI := "https://api.github.com/repos/" . UpdateManager.GitHubRepo . "/releases/latest"
-    static CurrentVersion := "1.1.1"
+    static CurrentVersion := "1.1.2"
 
     static AnalyticsEndpoint := "https://brew.taila07ff3.ts.net/api/terminaltalk/event"
     static AppName := "Terminal-Talk"

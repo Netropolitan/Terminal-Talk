@@ -1,14 +1,15 @@
 # Changelog
 
-## [1.1.1] - 2026-02-12
+## [1.1.2] - 2026-02-12
 
 ### Changed
 - Tab order: Settings tab now before About tab (General, STT, TTS, Settings, About, Disclaimer)
-- "Check for Updates" button moved from Settings tab to General tab (bottom) and About tab
+- "Check for Updates" button moved from Settings tab to General tab and About tab
 - Settings tab now contains only Audio Devices section
 - STT engine dropdown widened for better readability
 - TTS engine dropdown widened for better readability
 - STT hint text now warns that Windows Speech Recognition has limited accuracy
+- Hotkey hints added next to each shortcut (Hold whilst talking, Opens dictation box, Reads selected text)
 
 ### Fixed
 - SAPI "Test Voice" button produced no audio due to COM object being garbage collected before async playback finished

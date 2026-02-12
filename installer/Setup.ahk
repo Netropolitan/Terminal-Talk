@@ -3,11 +3,11 @@
 
 ;@Ahk2Exe-SetName Terminal Talk Setup
 ;@Ahk2Exe-SetDescription Terminal Talk Installer
-;@Ahk2Exe-SetVersion 1.1.1
+;@Ahk2Exe-SetVersion 1.1.2
 ;@Ahk2Exe-SetCopyright Copyright (c) 2026 Jamie Bykov-Brett
 
 global GitHubRepo := "Netropolitan/Terminal-Talk"
-global CurrentInstallerVersion := "1.1.1"
+global CurrentInstallerVersion := "1.1.2"
 
 DownloadWithRedirect(url, savePath) {
     whr := ComObject("WinHttp.WinHttpRequest.5.1")

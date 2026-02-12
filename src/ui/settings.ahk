@@ -6,7 +6,7 @@
 class SettingsWindow {
     static Gui := ""
     static Tabs := ""
-    static CurrentVersion := "1.1.1"
+    static CurrentVersion := "1.1.2"
     static GitHubRepo := "https://github.com/Netropolitan/Terminal-Talk"
 
     static UpdateStatusText := ""
@@ -93,16 +93,19 @@ class SettingsWindow {
         this.Gui.Add("Text", "x20 y" y, "Quick STT:")
         quickKeyEdit := this.Gui.Add("Hotkey", "x150 y" (y-3) " w200 vQuickSTTKey")
         quickKeyEdit.Value := AppConfig.Get("Hotkeys", "QuickSTT", "^+b")
+        this.Gui.Add("Text", "x360 y" y " c666666", "Hold whilst talking")
         y += 30
 
         this.Gui.Add("Text", "x20 y" y, "Review STT:")
         reviewKeyEdit := this.Gui.Add("Hotkey", "x150 y" (y-3) " w200 vReviewSTTKey")
         reviewKeyEdit.Value := AppConfig.Get("Hotkeys", "ReviewSTT", "^+n")
+        this.Gui.Add("Text", "x360 y" y " c666666", "Opens dictation box")
         y += 30
 
         this.Gui.Add("Text", "x20 y" y, "Text-to-Speech:")
         ttsKeyEdit := this.Gui.Add("Hotkey", "x150 y" (y-3) " w200 vTTSKey")
         ttsKeyEdit.Value := AppConfig.Get("Hotkeys", "TTS", "^+m")
+        this.Gui.Add("Text", "x360 y" y " c666666", "Reads selected text")
         y += 35
 
         ; Language
