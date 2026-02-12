@@ -15,6 +15,8 @@ class Orchestrator {
     static IsProcessing := false
     static TTSMonitorTimer := 0
     static SpaceHotkeyActive := false
+    static IsTrayRecording := false
+    static TrayKeyHook := ""
 
     /**
      * Initialize orchestrator with config
@@ -50,8 +52,8 @@ class Orchestrator {
      * Ignores auto-repeat when already recording
      */
     static OnQuickSTTDown() {
-        ; Ignore auto-repeat key events and concurrent processing
-        if AudioRecorder.IsRecording || this.IsProcessing
+        ; Ignore auto-repeat key events, concurrent processing, and tray recording
+        if AudioRecorder.IsRecording || this.IsProcessing || this.IsTrayRecording
             return
 
         ; Check microphone
@@ -70,13 +72,14 @@ class Orchestrator {
         ; Show recording indicator and change tray icon
         RecordingIndicator.Show()
         TrayManager.SetRecording()
+        TrayTip("Recording...", "Terminal Talk", 1)
     }
 
     /**
      * Quick STT key released (stop recording, transcribe, paste)
      */
     static OnQuickSTTUp() {
-        if !AudioRecorder.IsRecording
+        if !AudioRecorder.IsRecording || this.IsTrayRecording
             return
 
         ; Stop recording and restore tray icon
@@ -87,7 +90,7 @@ class Orchestrator {
         if !recResult.success {
             if recResult.error = "too_short" {
                 ; Quick tap - show hint instead of silently ignoring
-                TrayTip("Hold Ctrl+Shift+B to record", "Terminal Talk", 1)
+                TrayTip("Hold " HotkeyManager.HotkeyToString(HotkeyManager.CurrentQuickSTTKey) " to record", "Terminal Talk", 1)
             } else {
                 TrayTip(recResult.error, "Terminal Talk", 2)
             }
@@ -241,5 +244,119 @@ class Orchestrator {
             ; Speech finished naturally
             this.StopTTS()
         }
+    }
+
+    ; ========================
+    ; TRAY RECORDING (Click to Record)
+    ; ========================
+
+    /**
+     * Toggle tray recording on/off
+     * Called from tray menu or tray left-click
+     */
+    static OnTrayRecord() {
+        if this.IsTrayRecording {
+            this.StopTrayRecording()
+            return
+        }
+
+        ; Don't start if something else is active
+        if AudioRecorder.IsRecording || this.IsProcessing
+            return
+
+        ; Check microphone
+        if !AudioRecorder.HasMicrophone() {
+            TrayTip("No microphone detected", "Terminal Talk", 2)
+            return
+        }
+
+        ; Start recording
+        result := AudioRecorder.StartRecording()
+        if !result.success {
+            TrayTip(result.error, "Terminal Talk", 2)
+            return
+        }
+
+        this.IsTrayRecording := true
+        RecordingIndicator.Show()
+        TrayManager.SetRecording()
+        TrayTip("Recording... Press any key to stop", "Terminal Talk", 1)
+
+        ; Register InputHook to stop on any key press
+        this.RegisterTrayStopHook()
+    }
+
+    /**
+     * Register an InputHook that stops tray recording on any key press
+     */
+    static RegisterTrayStopHook() {
+        ih := InputHook("L1 V")
+        ih.KeyOpt("{All}", "E")
+        ih.OnEnd := (*) => this.StopTrayRecording()
+        ih.Start()
+        this.TrayKeyHook := ih
+    }
+
+    /**
+     * Unregister the tray stop InputHook
+     */
+    static UnregisterTrayStopHook() {
+        if this.TrayKeyHook != "" {
+            try this.TrayKeyHook.Stop()
+            this.TrayKeyHook := ""
+        }
+    }
+
+    /**
+     * Stop tray recording, transcribe, and copy to clipboard
+     */
+    static StopTrayRecording() {
+        if !this.IsTrayRecording
+            return
+
+        this.UnregisterTrayStopHook()
+
+        ; Stop recording
+        recResult := AudioRecorder.StopRecording()
+        this.IsTrayRecording := false
+        RecordingIndicator.Hide()
+        TrayManager.SetDefault()
+
+        if !recResult.success {
+            if recResult.error = "too_short"
+                TrayTip("Recording too short - try again", "Terminal Talk", 1)
+            else
+                TrayTip(recResult.error, "Terminal Talk", 2)
+            return
+        }
+
+        ; Transcribe
+        this.IsProcessing := true
+        SetTimer(() => this.DoTrayTranscribe(recResult.filePath), -1)
+    }
+
+    /**
+     * Perform transcription and copy to clipboard (runs async via timer)
+     */
+    static DoTrayTranscribe(filePath) {
+        language := this.Config.Get("General", "Language", "en-US")
+        result := this.STTProvider.Transcribe(filePath, language)
+
+        ; Clean up temp file
+        try FileDelete(filePath)
+
+        this.IsProcessing := false
+
+        if !result.success {
+            if result.error = "No speech detected"
+                TrayTip("No speech detected", "Terminal Talk", 1)
+            else
+                TrayTip(result.error, "Terminal Talk", 2)
+            return
+        }
+
+        ; Copy transcribed text to clipboard
+        TextSelection.CopyToClipboard(result.text)
+        TrayTip("Transcription copied to clipboard", "Terminal Talk", 1)
     }
 }

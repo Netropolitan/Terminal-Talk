@@ -3,7 +3,7 @@
 
 ;@Ahk2Exe-SetName Terminal Talk Uninstaller
 ;@Ahk2Exe-SetDescription Terminal Talk Uninstaller
-;@Ahk2Exe-SetVersion 1.1.2
+;@Ahk2Exe-SetVersion 1.1.3
 ;@Ahk2Exe-SetCopyright Copyright (c) 2026 Jamie Bykov-Brett
 
 if !A_IsAdmin {

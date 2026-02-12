@@ -6,7 +6,7 @@
 class SettingsWindow {
     static Gui := ""
     static Tabs := ""
-    static CurrentVersion := "1.1.2"
+    static CurrentVersion := "1.1.3"
     static GitHubRepo := "https://github.com/Netropolitan/Terminal-Talk"
 
     static UpdateStatusText := ""

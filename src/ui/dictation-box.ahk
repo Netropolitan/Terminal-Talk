@@ -108,6 +108,7 @@ class DictationBox {
         this.InsertBtn.Enabled := false
         this.CopyBtn.Enabled := false
         TrayManager.SetRecording()
+        TrayTip("Recording...", "Terminal Talk", 1)
     }
 
     /**

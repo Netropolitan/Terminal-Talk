@@ -92,6 +92,38 @@ class HotkeyManager {
     }
 
     /**
+     * Convert AHK hotkey notation to human-readable string
+     * e.g., "^+b" -> "Ctrl+Shift+B"
+     */
+    static HotkeyToString(key) {
+        display := ""
+        remaining := key
+
+        ; Parse modifier prefixes
+        loop {
+            if SubStr(remaining, 1, 1) = "^" {
+                display .= "Ctrl+"
+                remaining := SubStr(remaining, 2)
+            } else if SubStr(remaining, 1, 1) = "+" {
+                display .= "Shift+"
+                remaining := SubStr(remaining, 2)
+            } else if SubStr(remaining, 1, 1) = "!" {
+                display .= "Alt+"
+                remaining := SubStr(remaining, 2)
+            } else if SubStr(remaining, 1, 1) = "#" {
+                display .= "Win+"
+                remaining := SubStr(remaining, 2)
+            } else {
+                break
+            }
+        }
+
+        ; Capitalize the base key
+        display .= StrUpper(remaining)
+        return display
+    }
+
+    /**
      * Update a hotkey binding and save to config
      * @param which "QuickSTT", "ReviewSTT", or "TTS"
      * @param newKey New hotkey string
