@@ -1,11 +1,12 @@
 # Changelog
 
-## [1.1.3] - 2026-02-12
+## [1.1.4] - 2026-02-12
 
 ### Added
 - Tray click recording: left-click the system tray icon to start recording, press any key to stop, transcription copied to clipboard
 - Tray menu "Record" / "Stop Recording" toggle item
 - Recording notification (TrayTip) when any recording starts (quick STT, dictation box, tray recording)
+- "Show recording notifications" setting in General tab (enabled by default, disables all non-error TrayTips)
 - `HotkeyManager.HotkeyToString()` utility to convert AHK notation to human-readable format
 
 ### Changed
@@ -14,6 +15,8 @@
 
 ### Fixed
 - Quick STT "too short" hint was hardcoded to "Ctrl+Shift+B" instead of showing the actual assigned hotkey
+- Tray icon not changing to recording icon (TrayTip was resetting the icon; reordered to set icon after notification)
+- "Not recording" error message changed to "Recording stopped"
 
 ## [1.1.2] - 2026-02-12
 

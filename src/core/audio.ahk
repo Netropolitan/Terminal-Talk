@@ -94,7 +94,7 @@ class AudioRecorder {
      */
     static StopRecording() {
         if !this.IsRecording
-            return {success: false, filePath: "", durationMs: 0, error: "Not recording"}
+            return {success: false, filePath: "", durationMs: 0, error: "Recording stopped"}
 
         ; Cancel max recording timer
         if this.MaxRecordingTimer

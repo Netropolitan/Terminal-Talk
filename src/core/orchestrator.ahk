@@ -27,6 +27,14 @@ class Orchestrator {
     }
 
     /**
+     * Show a TrayTip only if notifications are enabled
+     */
+    static Notify(text, title := "Terminal Talk", options := 1) {
+        if this.Config.Get("General", "ShowNotifications", "1") = "1"
+            TrayTip(text, title, options)
+    }
+
+    /**
      * Refresh STT and TTS providers from config
      */
     static RefreshProviders() {
@@ -71,8 +79,8 @@ class Orchestrator {
 
         ; Show recording indicator and change tray icon
         RecordingIndicator.Show()
+        this.Notify("Recording...")
         TrayManager.SetRecording()
-        TrayTip("Recording...", "Terminal Talk", 1)
     }
 
     /**
@@ -90,7 +98,7 @@ class Orchestrator {
         if !recResult.success {
             if recResult.error = "too_short" {
                 ; Quick tap - show hint instead of silently ignoring
-                TrayTip("Hold " HotkeyManager.HotkeyToString(HotkeyManager.CurrentQuickSTTKey) " to record", "Terminal Talk", 1)
+                this.Notify("Hold " HotkeyManager.HotkeyToString(HotkeyManager.CurrentQuickSTTKey) " to record")
             } else {
                 TrayTip(recResult.error, "Terminal Talk", 2)
             }
@@ -116,7 +124,7 @@ class Orchestrator {
 
         if !result.success {
             if result.error = "No speech detected"
-                TrayTip("No speech detected", "Terminal Talk", 1)
+                this.Notify("No speech detected")
             else
                 TrayTip(result.error, "Terminal Talk", 2)
             return
@@ -279,8 +287,8 @@ class Orchestrator {
 
         this.IsTrayRecording := true
         RecordingIndicator.Show()
+        this.Notify("Recording... Press any key to stop")
         TrayManager.SetRecording()
-        TrayTip("Recording... Press any key to stop", "Terminal Talk", 1)
 
         ; Register InputHook to stop on any key press
         this.RegisterTrayStopHook()
@@ -324,7 +332,7 @@ class Orchestrator {
 
         if !recResult.success {
             if recResult.error = "too_short"
-                TrayTip("Recording too short - try again", "Terminal Talk", 1)
+                this.Notify("Recording too short - try again")
             else
                 TrayTip(recResult.error, "Terminal Talk", 2)
             return
@@ -349,7 +357,7 @@ class Orchestrator {
 
         if !result.success {
             if result.error = "No speech detected"
-                TrayTip("No speech detected", "Terminal Talk", 1)
+                this.Notify("No speech detected")
             else
                 TrayTip(result.error, "Terminal Talk", 2)
             return
@@ -357,6 +365,6 @@ class Orchestrator {
 
         ; Copy transcribed text to clipboard
         TextSelection.CopyToClipboard(result.text)
-        TrayTip("Transcription copied to clipboard", "Terminal Talk", 1)
+        this.Notify("Transcription copied to clipboard")
     }
 }

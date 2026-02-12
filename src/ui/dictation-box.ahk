@@ -107,8 +107,9 @@ class DictationBox {
         this.StatusText.Value := "Recording..."
         this.InsertBtn.Enabled := false
         this.CopyBtn.Enabled := false
+        if this.Config.Get("General", "ShowNotifications", "1") = "1"
+            TrayTip("Recording...", "Terminal Talk", 1)
         TrayManager.SetRecording()
-        TrayTip("Recording...", "Terminal Talk", 1)
     }
 
     /**

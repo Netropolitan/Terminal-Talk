@@ -6,7 +6,7 @@
 class SettingsWindow {
     static Gui := ""
     static Tabs := ""
-    static CurrentVersion := "1.1.3"
+    static CurrentVersion := "1.1.4"
     static GitHubRepo := "https://github.com/Netropolitan/Terminal-Talk"
 
     static UpdateStatusText := ""
@@ -129,6 +129,11 @@ class SettingsWindow {
         trayCheck := this.Gui.Add("Checkbox", "x20 y" y " vStartMinimized", "Start minimized to system tray")
         if AppConfig.Get("General", "StartMinimized", "0") = "1"
             trayCheck.Value := 1
+        y += 25
+
+        notifyCheck := this.Gui.Add("Checkbox", "x20 y" y " vShowNotifications", "Show recording notifications")
+        if AppConfig.Get("General", "ShowNotifications", "1") = "1"
+            notifyCheck.Value := 1
         y += 30
 
         ; Analytics
@@ -475,6 +480,7 @@ These terms shall be governed by the laws of the United Kingdom.
         ; Save startup options
         this.SetStartupEnabled(submitted.RunOnStartup)
         AppConfig.Set("General", "StartMinimized", submitted.StartMinimized ? "1" : "0")
+        AppConfig.Set("General", "ShowNotifications", submitted.ShowNotifications ? "1" : "0")
 
         ; Save updates & analytics
         AppConfig.Set("Updates", "AutoCheck", submitted.AutoCheckUpdates ? "1" : "0")
