@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.1.1] - 2026-02-12
+
+### Changed
+- Tab order: Settings tab now before About tab (General, STT, TTS, Settings, About, Disclaimer)
+- "Check for Updates" button moved from Settings tab to General tab (bottom) and About tab
+- Settings tab now contains only Audio Devices section
+- STT engine dropdown widened for better readability
+- TTS engine dropdown widened for better readability
+- STT hint text now warns that Windows Speech Recognition has limited accuracy
+
+### Fixed
+- SAPI "Test Voice" button produced no audio due to COM object being garbage collected before async playback finished
+- "The control is destroyed" error when reopening Settings from system tray (stale WhisperControls references not cleared between window sessions)
+
 ## [1.1.0] - 2026-02-11
 
 ### Changed

@@ -18,6 +18,7 @@ class ModelsTab {
      * @param config ConfigManager instance
      */
     static Build(gui, config) {
+        this.WhisperControls := []
         y := 40
         x := 20
 
@@ -27,7 +28,7 @@ class ModelsTab {
         y += 25
 
         gui.Add("Text", "x" x " y" y, "Engine:")
-        this.EngineDropdown := gui.Add("DropDownList", "x" (x+80) " y" (y-3) " w200 vSTTEngine", ["Windows Speech Recognition (Free)", "Whisper Server"])
+        this.EngineDropdown := gui.Add("DropDownList", "x" (x+80) " y" (y-3) " w260 vSTTEngine", ["Windows Speech Recognition (Free)", "Whisper Server"])
         currentEngine := config.Get("STT", "DefaultEngine", "windows")
         this.EngineDropdown.Choose(currentEngine = "whisper" ? 2 : 1)
         this.EngineDropdown.OnEvent("Change", (*) => this.OnEngineChange())
@@ -81,7 +82,7 @@ class ModelsTab {
         y += 35
 
         ; Info text
-        gui.Add("Text", "x" x " y" y " w400 c666666", "Windows Speech Recognition is free and works offline.`nWhisper requires a local or remote server (e.g., faster-whisper-server).`nClick 'Connect' to load available models from the server.")
+        gui.Add("Text", "x" x " y" y " w400 c666666", "Windows Speech Recognition is built-in and free, but accuracy is limited.`nFor better results, use a Whisper server (e.g., faster-whisper-server).`nClick 'Connect' to load available models from the server.")
 
         ; Show/hide Whisper controls based on current selection
         this.OnEngineChange()

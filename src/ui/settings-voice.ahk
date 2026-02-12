@@ -20,6 +20,7 @@ class VoiceTab {
     static ServerSpeedSlider := ""
     static ServerSpeedValue := ""
     static TestServerInstance := ""
+    static TestSAPIInstance := ""
 
     /**
      * Build the TTS tab content
@@ -36,7 +37,7 @@ class VoiceTab {
         y += 25
 
         gui.Add("Text", "x" x " y" y, "Engine:")
-        this.EngineDropdown := gui.Add("DropDownList", "x" (x+80) " y" (y-3) " w200 vTTSEngine", ["Windows SAPI (Free)", "TTS Server"])
+        this.EngineDropdown := gui.Add("DropDownList", "x" (x+80) " y" (y-3) " w260 vTTSEngine", ["Windows SAPI (Free)", "TTS Server"])
         currentEngine := config.Get("TTS", "DefaultEngine", "windows")
         this.EngineDropdown.Choose(currentEngine = "server" ? 2 : 1)
         this.EngineDropdown.OnEvent("Change", (*) => this.OnEngineChange())
@@ -221,6 +222,9 @@ class VoiceTab {
 
             spVoice.Rate := this.RateSlider.Value
             spVoice.Volume := this.VolumeSlider.Value
+
+            ; Store in static so COM object isn't garbage collected before async playback finishes
+            this.TestSAPIInstance := spVoice
 
             ; Speak test text asynchronously
             spVoice.Speak("Terminal Talk is ready. This is a voice test.", 1)

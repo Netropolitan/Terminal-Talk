@@ -1,16 +1,18 @@
 /**
  * SettingsWindow - Main settings GUI for Terminal Talk
  *
- * Tabs: General, Models, Voice, About, Settings, Disclaimer
+ * Tabs: General, STT, TTS, Settings, About, Disclaimer
  */
 class SettingsWindow {
     static Gui := ""
     static Tabs := ""
-    static CurrentVersion := "1.1.0"
+    static CurrentVersion := "1.1.1"
     static GitHubRepo := "https://github.com/Netropolitan/Terminal-Talk"
 
     static UpdateStatusText := ""
     static UpdateButton := ""
+    static AboutUpdateStatusText := ""
+    static AboutUpdateBtn := ""
     static UpdateAvailable := false
     static UpdateInstallerPath := ""
     static InputDeviceDropdown := ""
@@ -32,7 +34,7 @@ class SettingsWindow {
         this.Gui.SetFont("s10", "Segoe UI")
         ThemeManager.Apply(this.Gui)
 
-        this.Tabs := this.Gui.Add("Tab3", "w550 h450", ["General", "STT", "TTS", "About", "Settings", "Disclaimer"])
+        this.Tabs := this.Gui.Add("Tab3", "w550 h450", ["General", "STT", "TTS", "Settings", "About", "Disclaimer"])
 
         ; General tab
         this.Tabs.UseTab("General")
@@ -46,13 +48,13 @@ class SettingsWindow {
         this.Tabs.UseTab("TTS")
         VoiceTab.Build(this.Gui, AppConfig)
 
-        ; About tab
-        this.Tabs.UseTab("About")
-        this.BuildAboutTab()
-
         ; Settings tab
         this.Tabs.UseTab("Settings")
         this.BuildSettingsTab()
+
+        ; About tab
+        this.Tabs.UseTab("About")
+        this.BuildAboutTab()
 
         ; Disclaimer tab
         this.Tabs.UseTab("Disclaimer")
@@ -77,6 +79,9 @@ class SettingsWindow {
         this.Gui.Add("Text", "x20 y" y " +0x200", "Version")
         y += 25
         this.Gui.Add("Text", "x20 y" y, "v" this.CurrentVersion " - Terminal Talk")
+        this.UpdateStatusText := this.Gui.Add("Text", "x200 y" y " w200 c666666", "")
+        this.UpdateButton := this.Gui.Add("Button", "x400 y" (y-4) " w130 h24", "Check for Updates")
+        this.UpdateButton.OnEvent("Click", (*) => this.OnCheckForUpdates())
         y += 30
 
         ; Hotkeys section
@@ -203,23 +208,6 @@ class SettingsWindow {
         }
         if !selected
             this.OutputDeviceDropdown.Choose(1)
-        y += 45
-
-        ; Updates section
-        this.Gui.SetFont("Bold s12")
-        this.Gui.Add("Text", "x" x " y" y, "Updates")
-        this.Gui.SetFont("Norm s10")
-        y += 30
-
-        this.Gui.Add("Text", "x" x " y" y, "Current Version:")
-        this.Gui.Add("Text", "x" (x+120) " y" y, "v" this.CurrentVersion)
-        y += 25
-
-        this.UpdateStatusText := this.Gui.Add("Text", "x" x " y" y " w300 c666666", "")
-        y += 30
-
-        this.UpdateButton := this.Gui.Add("Button", "x" x " y" y " w150 h30", "Check for Updates")
-        this.UpdateButton.OnEvent("Click", (*) => this.OnCheckForUpdates())
     }
 
     /**
@@ -243,8 +231,11 @@ class SettingsWindow {
         y += 22
 
         this.Gui.Add("Text", "x" x " y" y, "v" this.CurrentVersion)
-        uninstallBtn := this.Gui.Add("Button", "x" (x+80) " y" (y-4) " w80 h24", "Uninstall")
+        this.AboutUpdateBtn := this.Gui.Add("Button", "x" (x+80) " y" (y-4) " w120 h24", "Check for Updates")
+        this.AboutUpdateBtn.OnEvent("Click", (*) => this.OnCheckForUpdates())
+        uninstallBtn := this.Gui.Add("Button", "x" (x+210) " y" (y-4) " w80 h24", "Uninstall")
         uninstallBtn.OnEvent("Click", (*) => this.Uninstall())
+        this.AboutUpdateStatusText := this.Gui.Add("Text", "x" (x+300) " y" y " w200 c666666", "")
         y += 28
 
         this.Gui.SetFont("Bold")
@@ -356,8 +347,16 @@ These terms shall be governed by the laws of the United Kingdom.
      * Check for updates
      */
     static OnCheckForUpdates() {
-        this.UpdateStatusText.Value := "Checking..."
-        this.UpdateButton.Enabled := false
+        ; Update UI on both tabs
+        if this.UpdateStatusText
+            this.UpdateStatusText.Value := "Checking..."
+        if this.UpdateButton
+            this.UpdateButton.Enabled := false
+        if this.AboutUpdateStatusText
+            this.AboutUpdateStatusText.Value := "Checking..."
+        if this.AboutUpdateBtn
+            this.AboutUpdateBtn.Enabled := false
+
         SetTimer(() => this.DoUpdateCheck(), -1)
     }
 
@@ -365,24 +364,53 @@ These terms shall be governed by the laws of the United Kingdom.
         result := UpdateManager.CheckForUpdates()
 
         if result.error != "" {
-            this.UpdateStatusText.Value := "Check failed"
-            this.UpdateButton.Enabled := true
+            if this.UpdateStatusText
+                this.UpdateStatusText.Value := "Check failed"
+            if this.UpdateButton
+                this.UpdateButton.Enabled := true
+            if this.AboutUpdateStatusText
+                this.AboutUpdateStatusText.Value := "Check failed"
+            if this.AboutUpdateBtn
+                this.AboutUpdateBtn.Enabled := true
             return
         }
 
         if result.available {
             this.UpdateAvailable := true
-            this.UpdateStatusText.Value := "Update available: v" result.version
-            this.UpdateStatusText.SetFont("cGreen")
-            this.UpdateButton.Text := "Download && Install"
-            this.UpdateButton.OnEvent("Click", (*) => this.OnDownloadUpdate(), -1)
-            this.UpdateButton.OnEvent("Click", (*) => this.OnDownloadUpdate())
+            statusMsg := "Update available: v" result.version
+            if this.UpdateStatusText {
+                this.UpdateStatusText.Value := statusMsg
+                this.UpdateStatusText.SetFont("cGreen")
+            }
+            if this.UpdateButton {
+                this.UpdateButton.Text := "Download && Install"
+                this.UpdateButton.OnEvent("Click", (*) => this.OnDownloadUpdate(), -1)
+                this.UpdateButton.OnEvent("Click", (*) => this.OnDownloadUpdate())
+            }
+            if this.AboutUpdateStatusText {
+                this.AboutUpdateStatusText.Value := statusMsg
+                this.AboutUpdateStatusText.SetFont("cGreen")
+            }
+            if this.AboutUpdateBtn {
+                this.AboutUpdateBtn.Text := "Download && Install"
+                this.AboutUpdateBtn.OnEvent("Click", (*) => this.OnDownloadUpdate(), -1)
+                this.AboutUpdateBtn.OnEvent("Click", (*) => this.OnDownloadUpdate())
+            }
         } else {
-            this.UpdateStatusText.Value := "Up to date"
-            this.UpdateStatusText.SetFont("c666666")
+            if this.UpdateStatusText {
+                this.UpdateStatusText.Value := "Up to date"
+                this.UpdateStatusText.SetFont("c666666")
+            }
+            if this.AboutUpdateStatusText {
+                this.AboutUpdateStatusText.Value := "Up to date"
+                this.AboutUpdateStatusText.SetFont("c666666")
+            }
         }
 
-        this.UpdateButton.Enabled := true
+        if this.UpdateButton
+            this.UpdateButton.Enabled := true
+        if this.AboutUpdateBtn
+            this.AboutUpdateBtn.Enabled := true
     }
 
     static OnDownloadUpdate() {
@@ -395,13 +423,25 @@ These terms shall be governed by the laws of the United Kingdom.
         if result != "Yes"
             return
 
-        this.UpdateStatusText.Value := "Downloading..."
-        this.UpdateButton.Enabled := false
+        if this.UpdateStatusText
+            this.UpdateStatusText.Value := "Downloading..."
+        if this.UpdateButton
+            this.UpdateButton.Enabled := false
+        if this.AboutUpdateStatusText
+            this.AboutUpdateStatusText.Value := "Downloading..."
+        if this.AboutUpdateBtn
+            this.AboutUpdateBtn.Enabled := false
 
         downloadResult := UpdateManager.DownloadUpdate()
         if !downloadResult.success {
-            this.UpdateStatusText.Value := "Download failed"
-            this.UpdateButton.Enabled := true
+            if this.UpdateStatusText
+                this.UpdateStatusText.Value := "Download failed"
+            if this.UpdateButton
+                this.UpdateButton.Enabled := true
+            if this.AboutUpdateStatusText
+                this.AboutUpdateStatusText.Value := "Download failed"
+            if this.AboutUpdateBtn
+                this.AboutUpdateBtn.Enabled := true
             return
         }
 
